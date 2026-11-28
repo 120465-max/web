@@ -2,10 +2,199 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Mi primera página</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi portfolio</title>
+  <style>
+    :root {
+      --fondo: #ffffff;
+      --texto: #1f2937;
+      --acento: #2563eb;
+      --tarjeta: #f3f4f6;
+    }
+
+    body.oscuro {
+      --fondo: #0f172a;
+      --texto: #e2e8f0;
+      --acento: #60a5fa;
+      --tarjeta: #1e293b;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header, section, footer {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    h1 { margin: 0; }
+
+    h2 {
+      color: var(--acento);
+      border-bottom: 2px solid var(--acento);
+      padding-bottom: 0.3rem;
+    }
+
+    a { color: var(--acento); }
+
+    .tarjeta {
+      background: var(--tarjeta);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      background: var(--acento);
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    input, select {
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      font-size: 1rem;
+      width: 100%;
+      box-sizing: border-box;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+
+    .conversor { display: grid; gap: 0.8rem; }
+
+    .resultado {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--acento);
+      margin: 0;
+    }
+  </style>
 </head>
 <body>
-  <h1>¡Hola, mundo!</h1>
-  <p>Esta es mi primera página publicada desde GitHub.</p>
+
+  <header>
+    <h1>Hola, soy Tu Nombre</h1>
+    <button id="btn-tema">🌙 Modo oscuro</button>
+  </header>
+
+  <section>
+    <h2>Sobre mí</h2>
+    <p>Soy [a qué te dedicas]. Me gusta [tus aficiones]. Estoy aprendiendo a programar con GitHub.</p>
+  </section>
+
+  <section>
+    <h2>Proyectos</h2>
+    <div class="tarjeta">
+      <h3>Mi primera web</h3>
+      <p>Una página publicada desde GitHub Pages.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Proyecto 2</h3>
+      <p>Descripción breve de lo que hace.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mini-herramienta: conversor de unidades</h2>
+    <div class="tarjeta conversor">
+      <select id="tipo">
+        <option value="km-millas">Kilómetros → millas</option>
+        <option value="millas-km">Millas → kilómetros</option>
+        <option value="kg-libras">Kilos → libras</option>
+        <option value="c-f">Grados Celsius → Fahrenheit</option>
+      </select>
+      <input type="number" id="valor" placeholder="Escribe un número" value="1">
+      <p class="resultado" id="resultado"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Contacto</h2>
+    <p>Escríbeme a <a href="mailto:tu@email.com">tu@email.com</a></p>
+  </section>
+
+  <footer>
+    <p>© 2026 Tu Nombre</p>
+  </footer>
+
+  <script>
+    const body = document.body;
+    const btnTema = document.getElementById('btn-tema');
+
+    // Si la última vez elegiste el modo oscuro, lo recuperamos
+    if (localStorage.getItem('tema') === 'oscuro') {
+      body.classList.add('oscuro');
+    }
+    actualizarBoton();
+
+    btnTema.addEventListener('click', function () {
+      body.classList.toggle('oscuro');
+      const esOscuro = body.classList.contains('oscuro');
+      localStorage.setItem('tema', esOscuro ? 'oscuro' : 'claro');
+      actualizarBoton();
+    });
+
+    function actualizarBoton() {
+      btnTema.textContent = body.classList.contains('oscuro') ? '☀️ Modo claro' : '🌙 Modo oscuro';
+    }
+
+    // Conversor de unidades
+    const selectTipo = document.getElementById('tipo');
+    const inputValor = document.getElementById('valor');
+    const resultado = document.getElementById('resultado');
+
+    function convertir() {
+      const valor = parseFloat(inputValor.value);
+      if (isNaN(valor)) {
+        resultado.textContent = 'Escribe un número válido';
+        return;
+      }
+
+      const tipo = selectTipo.value;
+      let total;
+      let unidad;
+
+      if (tipo === 'km-millas') {
+        total = valor * 0.621371;
+        unidad = 'millas';
+      } else if (tipo === 'millas-km') {
+        total = valor / 0.621371;
+        unidad = 'km';
+      } else if (tipo === 'kg-libras') {
+        total = valor * 2.20462;
+        unidad = 'libras';
+      } else if (tipo === 'c-f') {
+        total = valor * 9 / 5 + 32;
+        unidad = '°F';
+      }
+
+      resultado.textContent = `${valor} = ${total.toFixed(2)} ${unidad}`;
+    }
+
+    selectTipo.addEventListener('change', convertir);
+    inputValor.addEventListener('input', convertir);
+    convertir();
+  </script>
+
 </body>
 </html>
