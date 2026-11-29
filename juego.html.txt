@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      text-align: center;
+    }
+    h1 { color: #60a5fa; margin: 0.5rem 0; }
+    canvas {
+      background: #1e293b;
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto;
+    }
+    .marcador { font-size: 1.2rem; }
+    #mensaje { min-height: 3rem; }
+    .controles {
+      display: grid;
+      grid-template-columns: repeat(3, 70px);
+      gap: 8px;
+      margin-top: 1rem;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.4rem;
+      height: 60px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🐍 Snake</h1>
+  <p class="marcador">Puntos: <span id="puntos">0</span> · Récord: <span id="record">0</span></p>
+  <canvas id="juego" width="400" height="400"></canvas>
+  <p id="mensaje">Pulsa una flecha o un botón para empezar</p>
+
+  <div class="controles">
+    <span></span>
+    <button data-dir="ArrowUp">▲</button>
+    <span></span>
+    <button data-dir="ArrowLeft">◀</button>
+    <button data-dir="ArrowDown">▼</button>
+    <button data-dir="ArrowRight">▶</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('juego');
+    const ctx = canvas.getContext('2d');
+    const elPuntos = document.getElementById('puntos');
+    const elRecord = document.getElementById('record');
+    const elMensaje = document.getElementById('mensaje');
+
+    const TAMANO = 20;                      // tamaño de cada casilla en píxeles
+    const COLUMNAS = canvas.width / TAMANO; // 20 casillas
+    const FILAS = canvas.height / TAMANO;   // 20 casillas
+
+    const direcciones = {
+      ArrowUp:    { x: 0, y: -1 },
+      ArrowDown:  { x: 0, y: 1 },
+      ArrowLeft:  { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 }
+    };
+
+    let serpiente, comida, direccion, siguienteDireccion;
+    let puntos = 0;
+    let jugando = false;
+    let intervalo = null;
+    let record = parseInt(localStorage.getItem('snake-record')) || 0;
+    elRecord.textContent = record;
+
+    function reiniciar() {
+      serpiente = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      direccion = { x: 1, y: 0 };
+      siguienteDireccion = { x: 1, y: 0 };
+      puntos = 0;
+      elPuntos.textContent = puntos;
+      colocarComida();
+      dibujar();
+    }
+
+    function empezar() {
+      reiniciar();
+      jugando = true;
+      elMensaje.textContent = '';
+      clearInterval(intervalo);
+      intervalo = setInterval(mover, 120); // se mueve cada 120 milisegundos
+    }
+
+    function colocarComida() {
+      // Busca una casilla libre que no esté ocupada por la serpiente
+      do {
+        comida = {
+          x: Math.floor(Math.random() * COLUMNAS),
+          y: Math.floor(Math.random() * FILAS)
+        };
+      } while (serpiente.some(parte => parte.x === comida.x && parte.y === comida.y));
+    }
+
+    function cambiarDireccion(nueva) {
+      // Evita que la serpiente dé la vuelta sobre sí misma
+      if (nueva.x === -direccion.x && nueva.y === -direccion.y) return;
+      siguienteDireccion = nueva;
+    }
+
+    function mover() {
+      direccion = siguienteDireccion;
+      const cabeza = {
+        x: serpiente[0].x + direccion.x,
+        y: serpiente[0].y + direccion.y
+      };
+
+      // Comprueba si choca con el borde o con su propio cuerpo
+      const chocaBorde = cabeza.x < 0 || cabeza.x >= COLUMNAS || cabeza.y < 0 || cabeza.y >= FILAS;
+      const chocaCuerpo = serpiente.some(parte => parte.x === cabeza.x && parte.y === cabeza.y);
+      if (chocaBorde || chocaCuerpo) {
+        terminar();
+        return;
+      }
+
+      serpiente.unshift(cabeza); // añade una casilla nueva al principio
+
+      if (cabeza.x === comida.x && cabeza.y === comida.y) {
+        //
